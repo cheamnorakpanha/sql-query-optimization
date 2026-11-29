@@ -1,0 +1,12 @@
+# Dataset dump (download it yourself; do not commit)
+data/
+*.sql.gz
+*.dump
+
+# JetBrains / DataGrip
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,31 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT s.employee_id, s.amount, s.from_date
+FROM salary s
+WHERE s.from_date = (
+    SELECT MAX(s2.from_date)
+    FROM salary s2
+    WHERE s2.employee_id = s.employee_id
+);
+                                                                                QUERY PLAN                                                                                 
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on salary s  (cost=0.00..2302832.76 rows=14220 width=20) (actual time=0.176..4523.820 rows=300024.00 loops=1)
+   Filter: (from_date = (SubPlan expr_1))
+   Rows Removed by Filter: 2544023
+   Buffers: shared hit=8537359 read=12898
+   SubPlan expr_1
+     ->  Result  (cost=0.78..0.79 rows=1 width=4) (actual time=0.001..0.001 rows=1.00 loops=2844047)
+           Replaces: MinMaxAggregate
+           Buffers: shared hit=8532142
+           InitPlan minmax_1
+             ->  Limit  (cost=0.43..0.78 rows=1 width=4) (actual time=0.001..0.001 rows=1.00 loops=2844047)
+                   Buffers: shared hit=8532142
+                   ->  Index Only Scan Backward using idx_16991_primary on salary s2  (cost=0.43..4.64 rows=12 width=4) (actual time=0.001..0.001 rows=1.00 loops=2844047)
+                         Index Cond: (employee_id = s.employee_id)
+                         Heap Fetches: 0
+                         Index Searches: 2844047
+                         Buffers: shared hit=8532142
+ Planning:
+   Buffers: shared hit=70 read=30
+ Planning Time: 4.967 ms
+ Execution Time: 4535.245 ms
+(20 rows)

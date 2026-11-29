@@ -1,0 +1,20 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT employee_id, amount, from_date
+FROM salary
+WHERE amount > 150000
+  AND to_date = DATE '9999-01-01';
+                                                              QUERY PLAN                                                               
+---------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on salary  (cost=4.67..94.55 rows=23 width=20) (actual time=0.085..0.099 rows=15.00 loops=1)
+   Recheck Cond: ((to_date = '9999-01-01'::date) AND (amount > 150000))
+   Heap Blocks: exact=15
+   Buffers: shared hit=18 read=3
+   ->  Bitmap Index Scan on idx_salary_to_date_amount  (cost=0.00..4.66 rows=23 width=0) (actual time=0.054..0.054 rows=15.00 loops=1)
+         Index Cond: ((to_date = '9999-01-01'::date) AND (amount > 150000))
+         Index Searches: 1
+         Buffers: shared hit=3 read=3
+ Planning:
+   Buffers: shared hit=14 read=1
+ Planning Time: 0.142 ms
+ Execution Time: 0.115 ms
+(12 rows)

@@ -1,0 +1,20 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT employee_id, amount, from_date
+FROM salary
+WHERE amount > 150000
+  AND to_date = DATE '9999-01-01';
+                                                        QUERY PLAN                                                        
+--------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..36892.59 rows=23 width=20) (actual time=13.021..70.010 rows=15.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=6220 read=11895
+   ->  Parallel Seq Scan on salary  (cost=0.00..35890.29 rows=10 width=20) (actual time=17.164..44.249 rows=5.00 loops=3)
+         Filter: ((amount > 150000) AND (to_date = '9999-01-01'::date))
+         Rows Removed by Filter: 948011
+         Buffers: shared hit=6220 read=11895
+ Planning:
+   Buffers: shared hit=87
+ Planning Time: 1.388 ms
+ Execution Time: 70.038 ms
+(12 rows)

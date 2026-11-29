@@ -1,0 +1,32 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT employee_id, amount, from_date
+FROM (
+    SELECT employee_id, amount, from_date,
+           ROW_NUMBER() OVER (PARTITION BY employee_id
+                              ORDER BY from_date DESC) AS rn
+    FROM salary
+) x
+WHERE rn = 1;
+                                                                            QUERY PLAN                                                                             
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Subquery Scan on x  (cost=1.27..304704.58 rows=14220 width=20) (actual time=0.150..1197.104 rows=300024.00 loops=1)
+   Filter: (x.rn = 1)
+   Buffers: shared hit=6944 read=22076
+   ->  WindowAgg  (cost=1.27..269153.99 rows=2844047 width=28) (actual time=0.149..1175.875 rows=300024.00 loops=1)
+         Window: w1 AS (PARTITION BY salary.employee_id ORDER BY salary.from_date ROWS UNBOUNDED PRECEDING)
+         Run Condition: (row_number() OVER w1 <= 1)
+         Storage: Memory  Maximum Storage: 17kB
+         Buffers: shared hit=6944 read=22076
+         ->  Incremental Sort  (cost=1.17..219383.17 rows=2844047 width=20) (actual time=0.131..957.948 rows=2844047.00 loops=1)
+               Sort Key: salary.employee_id, salary.from_date DESC
+               Presorted Key: salary.employee_id
+               Full-sort Groups: 75981  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB
+               Buffers: shared hit=6944 read=22076
+               ->  Index Scan using idx_16991_primary on salary  (cost=0.43..128357.76 rows=2844047 width=20) (actual time=0.057..498.211 rows=2844047.00 loops=1)
+                     Index Searches: 1
+                     Buffers: shared hit=6938 read=22076
+ Planning:
+   Buffers: shared hit=10 read=1
+ Planning Time: 0.430 ms
+ Execution Time: 1204.139 ms
+(20 rows)

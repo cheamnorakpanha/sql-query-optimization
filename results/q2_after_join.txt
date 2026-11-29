@@ -1,0 +1,31 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT s.employee_id, s.amount, s.from_date
+FROM salary s
+JOIN (
+    SELECT employee_id, MAX(from_date) AS max_from_date
+    FROM salary
+    GROUP BY employee_id
+) m ON m.employee_id = s.employee_id
+   AND m.max_from_date = s.from_date;
+                                                                           QUERY PLAN                                                                            
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Hash Join  (cost=105881.61..229254.39 rows=472 width=20) (actual time=611.810..1812.738 rows=300024.00 loops=1)
+   Hash Cond: ((salary.employee_id = s.employee_id) AND ((max(salary.from_date)) = s.from_date))
+   Buffers: shared hit=16114 read=12901, temp read=14619 written=14619
+   ->  GroupAggregate  (cost=0.43..103092.48 rows=240711 width=12) (actual time=0.013..380.469 rows=300024.00 loops=1)
+         Group Key: salary.employee_id
+         Buffers: shared hit=10900
+         ->  Index Only Scan using idx_16991_primary on salary  (cost=0.43..86465.13 rows=2844047 width=12) (actual time=0.007..183.666 rows=2844047.00 loops=1)
+               Heap Fetches: 0
+               Index Searches: 1
+               Buffers: shared hit=10900
+   ->  Hash  (cost=46555.47..46555.47 rows=2844047 width=20) (actual time=598.174..598.176 rows=2844047.00 loops=1)
+         Buckets: 131072  Batches: 32  Memory Usage: 5521kB
+         Buffers: shared hit=5214 read=12901, temp written=13438
+         ->  Seq Scan on salary s  (cost=0.00..46555.47 rows=2844047 width=20) (actual time=0.088..186.700 rows=2844047.00 loops=1)
+               Buffers: shared hit=5214 read=12901
+ Planning:
+   Buffers: shared hit=24
+ Planning Time: 0.194 ms
+ Execution Time: 1819.725 ms
+(19 rows)

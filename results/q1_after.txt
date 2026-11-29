@@ -1,0 +1,15 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM salary
+WHERE employee_id = 10001;
+                                                           QUERY PLAN                                                            
+---------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using idx_16991_primary on salary  (cost=0.43..27.89 rows=12 width=24) (actual time=0.023..0.024 rows=17.00 loops=1)
+   Index Cond: (employee_id = 10001)
+   Index Searches: 1
+   Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=9
+ Planning Time: 0.113 ms
+ Execution Time: 0.038 ms
+(8 rows)

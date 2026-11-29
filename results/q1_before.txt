@@ -1,0 +1,19 @@
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT *
+FROM salary
+WHERE employee_id::text = '10001';
+                                                         QUERY PLAN                                                         
+----------------------------------------------------------------------------------------------------------------------------
+ Gather  (cost=1000.00..41274.84 rows=14220 width=24) (actual time=0.313..111.964 rows=17.00 loops=1)
+   Workers Planned: 2
+   Workers Launched: 2
+   Buffers: shared hit=1693 read=16422
+   ->  Parallel Seq Scan on salary  (cost=0.00..38852.84 rows=5925 width=24) (actual time=49.460..84.686 rows=5.67 loops=3)
+         Filter: ((employee_id)::text = '10001'::text)
+         Rows Removed by Filter: 948010
+         Buffers: shared hit=1693 read=16422
+ Planning:
+   Buffers: shared hit=83
+ Planning Time: 1.266 ms
+ Execution Time: 112.090 ms
+(12 rows)
